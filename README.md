@@ -1,51 +1,53 @@
-# EyeType – teclado virtual controlado con la mirada
+# EyeType – Eye-Controlled Virtual Keyboard
 
-Prototipo web (JavaScript + WebGazer.js 3.5.3) para escribir con los ojos mediante *dwell*, sin hardware especial.
-Equipo: Javier Ramirez · Mohammed Djebbi
+Web prototype (JavaScript + WebGazer.js 3.5.3) for typing with your eyes using *dwell*, without special hardware.
+Team: Javier Ramirez · Mohammed Djebbi
 
-## Ejecutar
-La webcam y los modelos WASM de WebGazer **no funcionan con `file://`**; hay que servir la carpeta por `http://localhost` o https.
+## Run
+The webcam and WebGazer’s WASM models **do not work with `file://`**; you must serve the folder via `http://localhost` or https.
 
-- Windows: `cd` a esta carpeta y `py -m http.server 8000` → abrir `http://localhost:8000` en Chrome.
-- Sin poder ejecutar nada local: arrastrar la carpeta completa a https://app.netlify.com/drop (da una URL https con cámara).
-- Todo es local (`vendor/`), no depende de CDNs.
+- Windows: `cd` to this folder and `py -m http.server 8000` → open `http://localhost:8000` in Chrome.
+- If you can’t run anything locally: drag the entire folder to https://app.netlify.com/drop (this generates an https URL with a camera).
+- Everything is local (`vendor/`); it doesn’t rely on CDNs.
 
-## Uso
-1. **Calibrar** (permite la cámara; 5 clics en cada uno de los 9 puntos mirándolos).
-2. **Iniciar bloque** (5 frases aleatorias; termina cada una con «↵ enviar»).
-3. **Encuesta SUS** + fatiga, y **Exportar CSV**.
-Modo *Ratón simula mirada* permite probar el dwell sin cámara; *Ratón con clic* es la línea base.
+## Usage
+1. **Calibrate** (enable the camera; click 5 times on each of the 9 points while looking at them).
+2. **Start block** (5 random sentences; end each one with “↵ send”).
+3. **SUS survey** + fatigue, and **Export CSV**.
+*Mouse simulates gaze* mode allows you to test dwell time without a camera; *Mouse with click* is the baseline.
 
-## Arquitectura
-| Archivo | Responsabilidad |
+Translated with DeepL.com (free version)
+
+## Architecture
+| File | Responsibility |
 |---|---|
-| `js/config.js` | Constantes y parámetros del experimento |
-| `js/utils.js` | Helpers puros (Levenshtein, CSV, shuffle) |
-| `js/metrics.js` | WPM, error (MSD), precisión de selección, SUS (puro, testeable) |
-| `js/pointer-sources.js` | `GazeTracker` (WebGazer + suavizado) y `MouseSource`, misma interfaz |
-| `js/dwell-selector.js` | Lógica de selección por permanencia (sin DOM) |
-| `js/keyboard.js` | Vista del teclado |
-| `js/calibration.js` | Calibración de 9 puntos |
-| `js/experiment.js` | Frases, pulsaciones y resultados (sin DOM) |
-| `js/app.js` | Conecta los módulos y la interfaz |
+| `js/config.js` | Experiment constants and parameters |
+| `js/utils.js` | Pure helpers (Levenshtein, CSV, shuffle) |
+| `js/metrics.js` | WPM, error (MSD), selection accuracy, SUS (pure, testable) |
+| `js/pointer-sources.js` | `GazeTracker` (WebGazer + smoothing) and `MouseSource`, same interface |
+| `js/dwell-selector.js` | Dwell-based selection logic (no DOM) |
+| `js/keyboard.js` | Keyboard view |
+| `js/calibration.js` | 9-point calibration |
+| `js/experiment.js` | Phrases, keystrokes, and results (no DOM) |
+| `js/app.js` | Connects the modules and the interface |
 
-Scripts clásicos con espacio de nombres `window.EyeType` (sin módulos ES) para evitar los bloqueos CORS de `file://`.
+Classic scripts with the `window.EyeType` namespace (no ES modules) to avoid CORS blocks from `file://`.
 
-## Métricas (CSV)
-`wpm = (caracteres-1)/5 / minutos` · `error_rate_pct` = Levenshtein/longitud máxima · `selection_acc_pct` = pulsaciones correctas/total · `sus_score` 0-100 · `fatigue_1_7`.
+## Metrics (CSV)
+`wpm = (characters-1)/5 / minutes` · `error_rate_pct` = Levenshtein/maximum length · `selection_acc_pct` = correct keystrokes/total · `sus_score` 0-100 · `fatigue_1_7`.
 
-## Diseño experimental sugerido
-Variables: modo (ojos vs ratón), dwell (600/1000/1500/2000 ms), tamaño de tecla (48/64/84 px).
-5-7 participantes, orden contrabalanceado, mínimo 5 frases por condición, estadística descriptiva.
+## Suggested Experimental Design
+Variables: mode (eyes vs. mouse), dwell (600/1000/1500/2000 ms), key size (48/64/84 px).
+5–7 participants, counterbalanced order, minimum of 5 sentences per condition, descriptive statistics.
 
-## Problemas frecuentes
-- Panel «Diagnóstico» en la página: muestra si WebGazer cargó, si la cámara está activa y cuántas predicciones llegan.
-- Sin punto rojo: modo debe ser *Ojos*, calibrar primero, buena luz frontal, cabeza quieta.
-- Errores de 100-200 px son normales con webcam: usa teclas grandes y dwell ≥ 1000 ms.
+## Common Issues
+- “Diagnostics” panel on the page: shows whether WebGazer has loaded, whether the camera is active, and how many predictions are coming in.
+- No red dot: mode must be *Eyes*; calibrate first; ensure good frontal lighting; keep your head still.
+- Errors of 100–200 px are normal with a webcam: use large keys and a dwell time of ≥ 1000 ms.
 
-## Movimiento de cabeza (limitación conocida)
-WebGazer estima la mirada a partir de la *apariencia* del ojo en la imagen, no con infrarrojos, así que mover la cabeza desplaza la estimación. Mitigaciones incluidas:
-- **Detector de cabeza**: compara la posición de los ojos en el vídeo con la de la calibración. Si se mueve mucho, el punto se pone naranja y se bloquea la selección.
-- **Recentrar** (2,4 s): mira un punto central y se corrige la deriva sin recalibrar. Opción **«Recentrar antes de cada frase»** para hacerlo automáticamente.
-- Protocolo recomendado: apoyacabezas o cabeza apoyada, monitor a la altura de los ojos, calibrar con la postura real del participante.
-- En el informe: documentar que la precisión depende de la estabilidad de la cabeza; es un resultado, no un fallo.
+## Head Movement (Known Limitation)
+WebGazer estimates gaze based on the *appearance* of the eye in the image, not using infrared, so moving your head shifts the estimate. Mitigations included:
+- **Head Detector**: compares the position of the eyes in the video with that from calibration. If there is significant movement, the dot turns orange and selection is blocked.
+- **Refocus** (2.4 s): look at a central point to correct drift without recalibrating. Use the **“Refocus before each sentence”** option to do this automatically.
+- Recommended protocol: use a headrest or rest your head; position the monitor at eye level; calibrate based on the participant’s actual posture.
+- In the report: document that accuracy depends on head stability; this is a result, not a failure.
