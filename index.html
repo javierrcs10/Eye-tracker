@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EyeType – Teclado controlado con la mirada</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <h1>👁️ EyeType</h1>
+
+  <section class="card bar" aria-label="Controles">
+    <label>Participante <input id="pid" value="P01" size="5"></label>
+    <label>Modo
+      <select id="mode">
+        <option value="eye">Ojos (webcam + dwell)</option>
+        <option value="mouse-dwell">Ratón simula mirada (depuración)</option>
+        <option value="mouse-click">Ratón con clic (baseline)</option>
+      </select>
+    </label>
+    <label>Teclado <select id="layout"><option value="qwerty">QWERTY</option><option value="grouped">Por grupos (2 pasos)</option></select></label>
+    <label>Dwell (ms) <select id="dwell"></select></label>
+    <label>Tamaño tecla <select id="keySize"></select></label>
+    <label class="check"><input type="checkbox" id="showCam" checked> Ver cámara</label>
+    <button id="btnCal" class="primary">1. Calibrar</button>
+    <button id="btnRecenter">Recentrar</button>
+    <label class="check"><input type="checkbox" id="autoRecenter"> Recentrar antes de cada frase</label>
+    <button id="btnAcc">Medir precisión</button>
+    <button id="btnStart" class="primary">2. Iniciar bloque</button>
+    <button id="btnSus">3. Encuesta SUS</button>
+    <button id="btnCsv">Exportar CSV</button>
+  </section>
+
+  <section class="card" id="diag" aria-live="polite">
+    <strong>Diagnóstico</strong>
+    <ul>
+      <li>Librería WebGazer: <b id="dLib">…</b></li>
+      <li>Cámara / modelo: <b id="dCam">sin iniciar</b></li>
+      <li>Cabeza respecto a la calibración: <b id="dHead">–</b></li>
+    <li>Predicciones recibidas: <b id="dN">0</b> · Última: <b id="dPos">–</b></li>
+    </ul>
+    <small>Si las predicciones se quedan en 0: permite la cámara, calibra y asegúrate de abrir la página por <code>http://localhost</code> o https (no <code>file://</code>).</small>
+  </section>
+
+  <div id="target" class="card">Pulsa «Iniciar bloque» para empezar.</div>
+  <textarea id="out" readonly aria-label="Texto escrito"></textarea>
+  <div id="status"></div>
+  <div id="kb"></div>
+
+  <div id="dot" hidden></div>
+  <div id="cal" hidden><p>Mira cada punto amarillo y haz clic 5 veces sin mover la cabeza.</p></div>
+
+  <dialog id="susDialog">
+    <form method="dialog" id="susForm">
+      <h3>Cuestionario SUS + fatiga</h3>
+      <div id="susQuestions"></div>
+      <div class="q"><span><b>Fatiga percibida</b> (1 = ninguna, 7 = extrema)</span>
+        <input type="number" id="fatigue" min="1" max="7" value="3"></div>
+      <button class="primary" value="ok">Guardar</button>
+      <button value="cancel">Cancelar</button>
+    </form>
+  </dialog>
+
+  <!-- Orden importa: librería, config, utilidades, módulos, app -->
+  <script src="vendor/webgazer.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/metrics.js"></script>
+  <script src="js/pointer-sources.js"></script>
+  <script src="js/dwell-selector.js"></script>
+  <script src="js/keyboard.js"></script>
+  <script src="js/calibration.js"></script>
+  <script src="js/experiment.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
