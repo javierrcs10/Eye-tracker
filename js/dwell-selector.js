@@ -1,10 +1,10 @@
 (function (ns) {
   'use strict';
   /**
-   * Selección por permanencia con "cubo con fuga": el progreso sube mientras
-   * miras la tecla y baja (más rápido) si te desvías, en vez de reiniciarse a 0.
-   * Así el temblor de la mirada no cancela la selección.
-   * No conoce el DOM: recibe resolve(x, y, actual), onProgress y onSelect.
+   * Dwell selection with a leaky bucket: progress fills while you look at a
+   * key and drains (faster) when you look away, instead of resetting to 0.
+   * This way gaze jitter doesn't cancel a selection.
+   * It knows nothing about the DOM: it takes resolve(x, y, current), onProgress and onSelect.
    */
   class DwellSelector {
     constructor({ resolve, getDwellMs, onProgress, onSelect, cooldownMs, decay }) {
@@ -27,7 +27,7 @@
         this.acc += dt;
       } else {
         this.acc -= dt * this.decay;
-        if (this.acc <= 0) {                       // el progreso anterior se agotó: cambia de tecla
+        if (this.acc <= 0) { // old progress is used up: switch keys
           if (this.current) this.onProgress(this.current, 0);
           this.current = target; this.acc = 0;
         }

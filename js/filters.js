@@ -1,6 +1,6 @@
 (function (ns) {
   'use strict';
-  /** Mediana móvil: descarta los saltos bruscos (outliers) de WebGazer. */
+  /** Rolling median: drops sudden jumps (outliers) coming from WebGazer. */
   class Median {
     constructor(n) { this.n = n; this.buf = []; }
     push(v) {
@@ -13,8 +13,9 @@
   }
 
   /**
-   * Filtro One Euro (Casiez et al., 2012): suaviza mucho cuando la mirada está
-   * quieta (fijación) y casi nada cuando se mueve deprisa (sacada), así no añade lag.
+   * One Euro filter (Casiez et al., 2012): smooths heavily when the gaze is
+   * steady (fixation) and barely at all when it moves fast (saccade), so it
+   * adds no noticeable lag.
    */
   class OneEuro {
     constructor({ minCutoff, beta, dCutoff }) { Object.assign(this, { minCutoff, beta, dCutoff }); this.reset(); }

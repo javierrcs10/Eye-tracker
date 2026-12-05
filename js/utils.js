@@ -1,6 +1,6 @@
 (function (ns) {
   'use strict';
-  /** Funciones puras de apoyo, sin acceso al DOM salvo download(). */
+  /** Pure helper functions, no DOM access except download(). */
   ns.Utils = {
     levenshtein(a, b) {
       let prev = Array.from({ length: b.length + 1 }, (_, j) => j);

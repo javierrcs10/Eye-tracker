@@ -2,9 +2,9 @@
   'use strict';
   const { Config, Utils, Metrics } = ns;
 
-  /** Lógica del experimento: frases, pulsaciones y resultados. Sin DOM. */
+  /** Experiment logic: phrases, key presses and results. No DOM access. */
   class Experiment {
-    /** handlers: { onChange(trial, i, total), onTrialEnd(row), onBlockEnd() } */
+    /** handlers: { onChange(trial, i, total), onTrialEnd(row), onBlockEnd(), beforeTrial() } */
     constructor(handlers) {
       this.h = handlers; this.results = []; this.trial = null; this.block = []; this.index = 0;
     }
@@ -30,7 +30,7 @@
     }
 
     async _beginTrial() {
-      this.trial = null;                                   // mientras espera, se ignoran pulsaciones
+      this.trial = null; // presses are ignored while waiting
       if (this.h.beforeTrial) await this.h.beforeTrial();
       this.trial = { target: this.block[this.index], typed: '', startMs: null, presses: 0, correct: 0 };
       this.h.onChange(this.trial, this.index, this.block.length);

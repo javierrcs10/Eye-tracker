@@ -3,9 +3,10 @@
   const { Config, Filters } = ns;
 
   /**
-   * Interfaz común de las fuentes de puntero (patrón Strategy):
+   * Common interface for pointer sources (Strategy pattern):
    *   start(): Promise, stop(), onPoint(cb), status()
-   * Así el resto de la app no sabe si el punto viene de la webcam o del ratón.
+   * The rest of the app doesn't need to know whether the point comes from
+   * the webcam or the mouse.
    */
   class BaseSource {
     constructor() { this._listeners = []; this.samples = 0; this.last = null; }
@@ -13,26 +14,26 @@
     _emit(x, y) { this.samples++; this.last = { x, y }; this._listeners.forEach((cb) => cb({ x, y })); }
   }
 
-  /** Mirada estimada con WebGazer + media móvil para reducir temblor. */
+  /** Gaze estimated with WebGazer, plus filtering to reduce jitter. */
   class GazeTracker extends BaseSource {
     constructor() {
       super();
-      this.started = false;     // begin() ya fue llamado
+      this.started = false;     // begin() has already been called
       this.paused = false;
       this.calibrated = false;
       this.error = null;
       this._mx = new Filters.Median(Config.MEDIAN_WINDOW); this._my = new Filters.Median(Config.MEDIAN_WINDOW);
       this._fx = new Filters.OneEuro(Config.ONE_EURO); this._fy = new Filters.OneEuro(Config.ONE_EURO);
       this._ready = null;
-      this.offset = { x: 0, y: 0 };   // corrección de deriva (px), ajustada por «Recentrar»
-      this.head = null;               // pose actual de la cabeza (a partir de los ojos en el vídeo)
-      this.headBase = null;           // pose cuando se calibró
+      this.offset = { x: 0, y: 0 };   // drift correction (px), set by the Re-center button
+      this.head = null;               // current head pose (derived from the eyes in the video)
+      this.headBase = null;           // head pose at calibration time
     }
 
-    /** Primera vez inicia WebGazer; después solo lo reanuda si estaba en pausa. */
+    /** First call starts WebGazer; later calls only resume it if it was paused. */
     async start() {
       const wg = window.webgazer;
-      if (!wg) throw new Error('WebGazer no se cargó (revisa vendor/webgazer.js).');
+      if (!wg) throw new Error('WebGazer did not load (check vendor/webgazer.js).');
       if (this.started) {
         if (this.paused) { await wg.resume(); this.paused = false; }
         return this._ready;
@@ -55,13 +56,13 @@
 
     showPreview(on) { if (this.started) window.webgazer.showVideoPreview(on); }
 
-    /** Borra lo aprendido para empezar una calibración limpia. */
+    /** Clears what the model has learned so calibration starts clean. */
     async resetCalibration() {
       this.calibrated = false; this.offset = { x: 0, y: 0 };
       if (this.started) await window.webgazer.clearData();
     }
 
-    /** Entrena el modelo con un punto conocido (usado en la calibración). */
+    /** Trains the model with a known point (used during calibration). */
     addCalibrationSample(x, y) {
       if (window.webgazer && window.webgazer.recordScreenPosition) {
         window.webgazer.recordScreenPosition(x, y, 'click');
@@ -69,13 +70,13 @@
     }
 
     _handle(d) {
-      if (!d) return;                       // WebGazer manda null si no ve la cara
-      const t = performance.now();                       // mediana (outliers) → One Euro (temblor)
+      if (!d) return;                       // WebGazer sends null when it can't see the face
+      const t = performance.now();          // median (outliers) first, then One Euro (jitter)
       this._trackHead(d.eyeFeatures);
       this._emit(this._fx.filter(this._mx.push(d.x), t) + this.offset.x, this._fy.filter(this._my.push(d.y), t) + this.offset.y);
     }
 
-    /** Pose de la cabeza = centro y distancia entre los dos ojos detectados en el vídeo. */
+    /** Head pose = midpoint and distance between the two eyes detected in the video. */
     _trackHead(f) {
       if (!f || !f.left || !f.right) return;
       const c = (e) => [e.imagex + e.width / 2, e.imagey + e.height / 2];
@@ -88,7 +89,7 @@
 
     markHeadBaseline() { this.headBase = this.head && { ...this.head }; }
 
-    /** Movimiento de cabeza respecto a la calibración, en distancias entre ojos (null si no hay datos). */
+    /** Head movement relative to calibration, in inter-eye distances (null if no data). */
     headDrift() {
       const h = this.head, b = this.headBase;
       if (!h || !b) return null;
@@ -100,7 +101,7 @@
     }
   }
 
-  /** El ratón actúa como "mirada": sirve para depurar el dwell sin webcam. */
+  /** The mouse acts as the "gaze": useful for debugging dwell without a webcam. */
   class MouseSource extends BaseSource {
     constructor() { super(); this._h = (e) => this._emit(e.clientX, e.clientY); }
     async start() { document.addEventListener('mousemove', this._h); }

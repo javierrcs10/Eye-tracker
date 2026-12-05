@@ -2,7 +2,7 @@
   'use strict';
   const { Config } = ns;
 
-  /** Teclado virtual con dos disposiciones: QWERTY y "por grupos" (2 pasos, teclas grandes). */
+  /** On-screen keyboard with two layouts: QWERTY and "grouped" (two steps, large keys). */
   class VirtualKeyboard {
     constructor(container, onPress) {
       this.container = container; this.onPress = onPress;
@@ -23,7 +23,7 @@
         keys.forEach((k) => r.appendChild(this._key(...k)));
         this.container.appendChild(r);
       };
-      const bottom = [['⌫', 'BACK', 'mid'], ['espacio', ' ', 'wide'], ['↵ enviar', 'ENTER', 'mid']];
+      const bottom = [['Del', 'BACK', 'mid'], ['Space', ' ', 'wide'], ['Send', 'ENTER', 'mid']];
       const groupKey = (g) => [[...g].join(' '), `GROUP:${g}`, 'grp'];
       if (this.layout === 'qwerty') {
         Config.KEY_ROWS.forEach((r) => row([...r].map((c) => [c, c, ''])));
@@ -34,7 +34,7 @@
         row(bottom);
       } else {
         row([...this.group].map((c) => [c, c, '']));
-        row([['← volver', 'UP', 'mid']]);
+        row([['Back', 'UP', 'mid']]);
       }
       this.setClickEnabled(this.clickEnabled);
     }
@@ -46,7 +46,7 @@
       return k;
     }
 
-    /** Punto único de entrada para clic y dwell: navega grupos o emite la pulsación. */
+    /** Single entry point for click and dwell: either navigates groups or emits the key press. */
     activate(el) {
       const v = el.dataset.value;
       if (v.startsWith('GROUP:')) { this.group = v.slice(6); this.render(); return; }
@@ -57,9 +57,9 @@
     }
 
     /**
-     * Tecla más cercana al punto de mirada (imán): acepta puntos fuera de la tecla
-     * hasta SNAP_RADIUS_FACTOR × alto de tecla, y solo cambia de tecla si la nueva
-     * está claramente más cerca (histéresis).
+     * Key closest to the gaze point (magnet effect): accepts points outside the
+     * key up to SNAP_RADIUS_FACTOR x key height, and only switches keys when the
+     * new one is clearly closer (hysteresis).
      */
     nearestKey(x, y, current) {
       const keys = this.container.querySelectorAll('.key');

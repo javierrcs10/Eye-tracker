@@ -3,65 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EyeType – Teclado controlado con la mirada</title>
+  <title>EyeType – Eye-Controlled Keyboard</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <h1>👁️ EyeType</h1>
 
   <section class="card bar" aria-label="Controles">
-    <label>Participante <input id="pid" value="P01" size="5"></label>
-    <label>Modo
+    <label>Participant <input id="pid" value="P01" size="5"></label>
+    <label>Mode
       <select id="mode">
-        <option value="eye">Ojos (webcam + dwell)</option>
-        <option value="mouse-dwell">Ratón simula mirada (depuración)</option>
-        <option value="mouse-click">Ratón con clic (baseline)</option>
+        <option value="eye">Eyes (webcam + dwell)</option>
+        <option value="mouse-dwell">Mouse simulates gaze (debug)</option>
+        <option value="mouse-click">Mouse click (baseline)</option>
       </select>
     </label>
-    <label>Teclado <select id="layout"><option value="qwerty">QWERTY</option><option value="grouped">Por grupos (2 pasos)</option></select></label>
+    <label>Keyboard <select id="layout"><option value="qwerty">QWERTY</option><option value="grouped">Grouped (2 steps)</option></select></label>
     <label>Dwell (ms) <select id="dwell"></select></label>
-    <label>Tamaño tecla <select id="keySize"></select></label>
-    <label class="check"><input type="checkbox" id="showCam" checked> Ver cámara</label>
-    <button id="btnCal" class="primary">1. Calibrar</button>
-    <button id="btnRecenter">Recentrar</button>
-    <label class="check"><input type="checkbox" id="autoRecenter"> Recentrar antes de cada frase</label>
-    <button id="btnAcc">Medir precisión</button>
-    <button id="btnStart" class="primary">2. Iniciar bloque</button>
-    <button id="btnSus">3. Encuesta SUS</button>
-    <button id="btnCsv">Exportar CSV</button>
+    <label>Key size <select id="keySize"></select></label>
+    <label class="check"><input type="checkbox" id="showCam" checked> View camera</label>
+    <button id="btnCal" class="primary">1. Calibrate</button>
+    <button id="btnRecenter">Recenter</button>
+    <label class="check"><input type="checkbox" id="autoRecenter"> Recenter before each sentence</label>
+    <button id="btnAcc">Measure accuracy</button>
+    <button id="btnStart" class="primary">2. Start block</button>
+    <button id="btnSus">3. SUS Survey</button>
+    <button id="btnCsv">Export CSV</button>
   </section>
 
   <section class="card" id="diag" aria-live="polite">
-    <strong>Diagnóstico</strong>
+    <strong>Diagnostic</strong>
     <ul>
-      <li>Librería WebGazer: <b id="dLib">…</b></li>
-      <li>Cámara / modelo: <b id="dCam">sin iniciar</b></li>
-      <li>Cabeza respecto a la calibración: <b id="dHead">–</b></li>
-    <li>Predicciones recibidas: <b id="dN">0</b> · Última: <b id="dPos">–</b></li>
+      <li>WebGazer Bookstore: <b id="dLib">…</b></li>
+      <li>Camera / model: <b id="dCam">not started</b></li>
+      <li>Header regarding calibration: <b id="dHead">–</b></li>
+    <li>Predictions received: <b id="dN">0</b> · Latest: <b id="dPos">–</b></li>
     </ul>
-    <small>Si las predicciones se quedan en 0: permite la cámara, calibra y asegúrate de abrir la página por <code>http://localhost</code> o https (no <code>file://</code>).</small>
+    <small>If the predictions remain at 0: enable the camera, calibrate it, and make sure to open the page via <code>http://localhost</code> or https (not <code>file://</code>).</small>
   </section>
 
-  <div id="target" class="card">Pulsa «Iniciar bloque» para empezar.</div>
+  <div id="target" class="card">Click “Start Block” to begin.</div>
   <textarea id="out" readonly aria-label="Texto escrito"></textarea>
   <div id="status"></div>
   <div id="kb"></div>
 
   <div id="dot" hidden></div>
-  <div id="cal" hidden><p>Mira cada punto amarillo y haz clic 5 veces sin mover la cabeza.</p></div>
+  <div id="cal" hidden><p>Look at each yellow dot and click 5 times without moving your head.</p></div>
 
   <dialog id="susDialog">
     <form method="dialog" id="susForm">
-      <h3>Cuestionario SUS + fatiga</h3>
+      <h3>SUS Questionnaire + Fatigue</h3>
       <div id="susQuestions"></div>
-      <div class="q"><span><b>Fatiga percibida</b> (1 = ninguna, 7 = extrema)</span>
+      <div class="q"><span><b>Perceived fatigue</b> (1 = none, 7 = extreme)</span>
         <input type="number" id="fatigue" min="1" max="7" value="3"></div>
-      <button class="primary" value="ok">Guardar</button>
-      <button value="cancel">Cancelar</button>
+      <button class="primary" value="ok">Save</button>
+      <button value="cancel">Cancel</button>
     </form>
   </dialog>
 
-  <!-- Orden importa: librería, config, utilidades, módulos, app -->
   <script src="vendor/webgazer.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>

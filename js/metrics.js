@@ -1,14 +1,14 @@
 (function (ns) {
   'use strict';
   const { Utils } = ns;
-  /** Cálculo de métricas. Funciones puras: fáciles de probar. */
+  /** Metric calculations. Pure functions, easy to test. */
   ns.Metrics = {
-    /** Tecla que debería pulsarse ahora para seguir la frase objetivo. */
+    /** Key that should be pressed next to stay on track with the target phrase. */
     expectedKey(target, typed) {
       if (!target.startsWith(typed)) return 'BACK';
       return typed.length < target.length ? target[typed.length] : 'ENTER';
     },
-    /** Métricas de una frase. startMs/endMs en milisegundos. */
+    /** Metrics for one phrase. startMs/endMs are in milliseconds. */
     trial({ target, typed, startMs, endMs, presses, correct }) {
       const secs = Math.max((endMs - startMs) / 1000, 0.001);
       const wpm = typed.length > 1 ? (typed.length - 1) / 5 / (secs / 60) : 0;
@@ -23,7 +23,7 @@
         selection_acc_pct: +((100 * correct) / Math.max(presses, 1)).toFixed(1)
       };
     },
-    /** Puntuación SUS (0-100) a partir de 10 respuestas de 1 a 5. */
+    /** SUS score (0-100) from 10 answers on a 1-5 scale. */
     susScore(answers) {
       const sum = answers.reduce((s, v, i) => s + (i % 2 === 0 ? v - 1 : 5 - v), 0);
       return sum * 2.5;
